@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard | MedApp</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; margin: 0; display: flex; }
+        .sidebar { width: 250px; background: #2c3e50; color: white; height: 100vh; padding: 20px; position: fixed; }
+        .main-content { margin-left: 290px; padding: 40px; width: 100%; max-width: 1100px; }
+        .header { margin-bottom: 30px; }
+        .header h1 { color: #2c3e50; margin: 0; }
+        .stats-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 5px solid #3498db; }
+        .stat-card h3 { margin: 0; color: #7f8c8d; font-size: 14px; text-transform: uppercase; }
+        .stat-card p { margin: 10px 0 0; font-size: 28px; font-weight: bold; color: #2c3e50; }
+        .grid-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        .card h2 { margin-top: 0; font-size: 18px; color: #2c3e50; border-bottom: 2px solid #f4f7f6; padding-bottom: 10px; margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 12px; color: #7f8c8d; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        .btn-primary { width: 100%; padding: 12px; background: #3498db; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-primary:hover { background: #2980b9; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        th { text-align: left; background: #f8f9fa; color: #7f8c8d; padding: 12px; text-transform: uppercase; font-size: 11px; }
+        td { padding: 12px; border-bottom: 1px solid #eee; color: #2c3e50; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+        .badge-doctor { background: #e8f4fd; color: #3498db; }
+        .badge-recep { background: #fef9e7; color: #f1c40f; }
+        .delete-btn { color: #e74c3c; text-decoration: none; font-weight: bold; font-size: 12px; }
+        .delete-btn:hover { text-decoration: underline; }
+        .logout-link { color: #e74c3c; text-decoration: none; font-weight: bold; display: block; margin-top: 50px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>MedApp Admin</h2>
+        <p>Welcome, {{ session['user_name'] }}</p>
+        <hr style="border: 0.5px solid #34495e; margin: 20px 0;">
+        <a href="/view_records" style="color: white; text-decoration: none; display: block; margin-bottom: 15px;">View Appointments</a>
+        <a href="/logout" class="logout-link">Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>System Overview</h1>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-card">
+                <h3>Total Staff</h3>
+                <p>{{ users|length }}</p>
+            </div>
+            <div class="stat-card" style="border-left-color: #2ecc71;">
+                <h3>Total Appointments</h3>
+                <p>{{ appts|length }}</p>
+            </div>
+        </div>
+
+        <div class="grid-layout">
+            <div class="card">
+                <h2>Create New Staff</h2>
+                <form action="/admin/create_user" method="POST">
+                    <div class="form-group">
+                        <label>USERNAME</label>
+                        <input type="text" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>PASSWORD</label>
+                        <input type="password" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label>FULL NAME</label>
+                        <input type="text" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>ROLE</label>
+                        <select name="role" id="roleSelect" onchange="toggleFields()" required>
+                            <option value="receptionist">Receptionist</option>
+                            <option value="doctor">Doctor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label id="phoneLabel">CONTACT</label>
+                        <input type="text" name="phone" placeholder="+123456789">
+                    </div>
+                    <div id="specField" class="form-group" style="display:none;">
+                        <label>SPECIALIZATION</label>
+                        <input type="text" name="spec" placeholder="e.g. Cardiologist">
+                    </div>
+                    <button type="submit" class="btn-primary">REGISTER USER</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Registered Staff</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Role</th>
+                            <th>Contact</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td><strong>{{ user['name'] }}</strong><br><small>{{ user['username'] }}</small></td>
+                            <td>
+                                <span class="badge {% if user['role'] == 'doctor' %}badge-doctor{% else %}badge-recep{% endif %}">
+                                    {{ user['role'] }}
+                                </span>
+                            </td>
+                            <td>{{ user['phone_number'] or 'N/A' }}</td>
+                            <td>
+                                {% if user['role'] != 'admin' %}
+                                <a href="/admin/delete_user/{{ user['username'] }}" class="delete-btn" onclick="return confirm('Are you sure you want to delete this staff member?')">Delete</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleFields() {
+            var role = document.getElementById("roleSelect").value;
+            var specField = document.getElementById("specField");
+            var phoneLabel = document.getElementById("phoneLabel");
+            
+            if (role === "doctor") {
+                specField.style.display = "block";
+                phoneLabel.innerText = "CONTACT (SMS)";
+            } else {
+                specField.style.display = "none";
+                phoneLabel.innerText = "CONTACT";
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MedApp | Doctor Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; margin: 20px; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); border-top: 8px solid #8e44ad; }
+        .header { border-bottom: 2px solid #f4f7f6; padding-bottom: 20px; margin-bottom: 20px; }
+        h1 { margin: 0; color: #2c3e50; font-size: 22px; }
+        .motto { color: #8e44ad; font-style: italic; font-weight: 500; margin-top: 5px; display: block; }
+        .nav-links { margin-top: 20px; display: flex; gap: 10px; }
+        .view-btn { background: #3498db; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 13px; transition: 0.3s; }
+        .exit-btn { background: #e74c3c; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 13px; transition: 0.3s; }
+        .view-btn:hover { background: #2980b9; }
+        .exit-btn:hover { background: #c0392b; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+        .stat-card { padding: 20px; border-radius: 10px; color: white; text-align: center; }
+        .today { background: #8e44ad; }
+        .total { background: #34495e; }
+        .stat-number { display: block; font-size: 32px; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #f8f9fa; color: #7f8c8d; text-align: left; padding: 12px; font-size: 12px; text-transform: uppercase; }
+        td { padding: 12px; border-bottom: 1px solid #eee; font-size: 14px; color: #2c3e50; }
+        .no-data { text-align: center; padding: 40px; color: #bdc3c7; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Welcome, Dr. {{ doc['username'] }}</h1>
+            <span class="motto">"Save lives with passion" | Specialist: {{ doc['specialization'] }}</span>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card today">
+                <span class="stat-number">{{ today }}</span>
+                <span>My Appointments Today</span>
+            </div>
+            <div class="stat-card total">
+                <span class="stat-number">{{ total }}</span>
+                <span>My Total Patients</span>
+            </div>
+        </div>
+
+        <h3>My Schedule</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Patient Name</th>
+                    <th>Phone</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appts %}
+                <tr>
+                    <td><strong>{{ appt['patient_name'] }}</strong></td>
+                    <td>{{ appt['phone_number'] }}</td>
+                    <td>{{ appt['appt_date'] }}</td>
+                    <td>{{ appt['appt_time'] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="no-data">No appointments scheduled for you yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="nav-links">
+            <a href="/view_records" class="view-btn">VIEW ALL RECORDS</a>
+            <a href="/logout" class="exit-btn">LOGOUT</a>
+        </div>
+    </div>
+</body>
+</html>
